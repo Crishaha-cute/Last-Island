@@ -1,0 +1,8 @@
+{
+  "name": "LAST ISLAND",
+  "description": "A 3D multiplayer tropical survival, crafting, and base-building web game built with Three.js, Colyseus, and PostgreSQL. Developed by Cris Manzano.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

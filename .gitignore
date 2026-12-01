@@ -1,0 +1,25 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env
+.env*
+!.env.example
+
+# Firebase & Cloud credentials / API keys
+firebase-applet-config.json
+firebase_applet_config.xml
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*serviceAccount*.json
+*credentials*.json
+
+# Private keys, certificates, and local secrets
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
