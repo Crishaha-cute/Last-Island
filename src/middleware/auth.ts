@@ -18,6 +18,10 @@ export const requireAuth = async (
   }
 
   const token = authHeader.slice('Bearer '.length).trim();
+  if (!adminAuth) {
+    res.status(503).json({ error: 'Authentication service is not configured.' });
+    return;
+  }
   try {
     const decodedToken = await adminAuth.verifyIdToken(token);
     req.user = decodedToken;
@@ -31,7 +35,7 @@ export const requireAuth = async (
 export async function verifyIdTokenSafe(
   token?: string | null,
 ): Promise<DecodedIdToken | null> {
-  if (!token || typeof token !== 'string') return null;
+  if (!adminAuth || !token || typeof token !== 'string') return null;
   try {
     return await adminAuth.verifyIdToken(token.trim());
   } catch {

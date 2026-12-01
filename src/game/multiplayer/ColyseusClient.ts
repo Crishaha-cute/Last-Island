@@ -15,6 +15,7 @@ import type {
   StructureType,
   WeatherType,
 } from '../../shared/types.ts';
+import { getApiUrl, getColyseusEndpoint } from '../../lib/serverUrl.ts';
 import { useGameStore } from '../../stores/gameStore.ts';
 import { audioEngine } from '../engine/AudioEngine.ts';
 
@@ -32,11 +33,6 @@ export type WorldEffectEvent = {
 type EffectListener = (effect: WorldEffectEvent) => void;
 
 let guestSessionKey = `g_${Math.random().toString(36).slice(2, 10)}`;
-
-function getColyseusEndpoint(): string {
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}`;
-}
 
 function safeParseJson<T>(raw: unknown, fallback: T): T {
   if (typeof raw !== 'string') return fallback;
@@ -83,7 +79,7 @@ class MultiplayerController {
 
   async fetchActiveRooms(): Promise<RoomListing[]> {
     try {
-      const res = await fetch('/api/rooms');
+      const res = await fetch(getApiUrl('/api/rooms'));
       if (!res.ok) return [];
       const data = await res.json();
       const rooms = Array.isArray(data.rooms) ? (data.rooms as RoomListing[]) : [];
@@ -135,7 +131,9 @@ class MultiplayerController {
     }
     store.setConnecting(true, null);
     try {
-      const lookup = await fetch(`/api/rooms/lookup/${encodeURIComponent(code)}`);
+      const lookup = await fetch(
+        getApiUrl(`/api/rooms/lookup/${encodeURIComponent(code)}`),
+      );
       const payload = await lookup.json();
       if (!lookup.ok) {
         const msg = payload?.error || 'Island room not found.';

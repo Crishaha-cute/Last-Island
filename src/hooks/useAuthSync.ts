@@ -1,6 +1,7 @@
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { useEffect } from 'react';
 import { auth, googleAuthProvider } from '../lib/firebase.ts';
+import { getApiUrl } from '../lib/serverUrl.ts';
 import type { HatStyle } from '../shared/types.ts';
 import { useGameStore } from '../stores/gameStore.ts';
 
@@ -13,9 +14,17 @@ export async function signInWithGoogleSurvivor() {
   store.setAuth({ loading: true });
   try {
     await signInWithPopup(auth, googleAuthProvider);
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('Google sign-in failed:', err);
-    store.pushToast('Google Sign-In was cancelled or blocked by popup settings.', 'error');
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    const message =
+      code === 'auth/unauthorized-domain'
+        ? 'Domain not authorized in Firebase Console (Authentication → Settings → Authorized domains).'
+        : 'Google Sign-In was cancelled or blocked by popup settings.';
+    store.pushToast(message, 'error');
     store.setAuth({ loading: false });
   }
 }
@@ -42,7 +51,7 @@ export async function persistProfileToServer() {
   const state = useGameStore.getState();
   if (!state.auth.idToken) return;
   try {
-    await fetch('/api/profile', {
+    await fetch(getApiUrl('/api/profile'), {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -64,7 +73,7 @@ export async function refreshSavedWorlds() {
   const token = useGameStore.getState().auth.idToken;
   if (!token) return;
   try {
-    const res = await fetch('/api/worlds', {
+    const res = await fetch(getApiUrl('/api/worlds'), {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!res.ok) return;
@@ -103,7 +112,7 @@ export function useAuthSync() {
           loading: false,
         });
 
-        const res = await fetch('/api/profile', {
+        const res = await fetch(getApiUrl('/api/profile'), {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {
