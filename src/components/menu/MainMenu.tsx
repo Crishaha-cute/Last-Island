@@ -17,6 +17,7 @@ import {
   signInWithGoogleSurvivor,
   signOutSurvivor,
 } from '../../hooks/useAuthSync.ts';
+import { isFirebaseConfigured } from '../../lib/firebase.ts';
 import { OUTFIT_COLORS } from '../../shared/gameData.ts';
 import type { HatStyle } from '../../shared/types.ts';
 import { useGameStore } from '../../stores/gameStore.ts';
@@ -82,26 +83,27 @@ export function MainMenu() {
         </div>
 
         <div className="flex items-center gap-2">
-          {auth.uid ? (
-            <button
-              type="button"
-              onClick={() => void signOutSurvivor()}
-              className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[#0c171a]/88 border border-[#f3efe6]/14 text-xs text-[#e5e2d9] hover:border-amber-400/50 transition-colors cursor-pointer"
-            >
-              <span className="max-w-[130px] truncate">{auth.displayName || auth.email}</span>
-              <LogOut className="w-3.5 h-3.5 text-[#9eb0b4]" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void signInWithGoogleSurvivor()}
-              disabled={auth.loading}
-              className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[#0c171a]/88 border border-[#f3efe6]/14 text-xs font-medium text-[#f3efe6] hover:border-amber-400/50 transition-colors cursor-pointer"
-            >
-              <LogIn className="w-3.5 h-3.5 text-amber-400" />
-              <span>Sign in to Save Worlds</span>
-            </button>
-          )}
+          {isFirebaseConfigured &&
+            (auth.uid ? (
+              <button
+                type="button"
+                onClick={() => void signOutSurvivor()}
+                className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[#0c171a]/88 border border-[#f3efe6]/14 text-xs text-[#e5e2d9] hover:border-amber-400/50 transition-colors cursor-pointer"
+              >
+                <span className="max-w-[130px] truncate">{auth.displayName || auth.email}</span>
+                <LogOut className="w-3.5 h-3.5 text-[#9eb0b4]" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void signInWithGoogleSurvivor()}
+                disabled={auth.loading}
+                className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[#0c171a]/88 border border-[#f3efe6]/14 text-xs font-medium text-[#f3efe6] hover:border-amber-400/50 transition-colors cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5 text-amber-400" />
+                <span>Sign in to Save Worlds</span>
+              </button>
+            ))}
 
           <button
             type="button"

@@ -6,6 +6,10 @@ import { useGameStore } from '../stores/gameStore.ts';
 
 export async function signInWithGoogleSurvivor() {
   const store = useGameStore.getState();
+  if (!auth || !googleAuthProvider) {
+    store.pushToast('Google Sign-In is not configured in this environment.', 'info');
+    return;
+  }
   store.setAuth({ loading: true });
   try {
     await signInWithPopup(auth, googleAuthProvider);
@@ -17,6 +21,7 @@ export async function signInWithGoogleSurvivor() {
 }
 
 export async function signOutSurvivor() {
+  if (!auth) return;
   try {
     await signOut(auth);
     useGameStore.getState().setAuth({
@@ -74,6 +79,7 @@ export async function refreshSavedWorlds() {
 
 export function useAuthSync() {
   useEffect(() => {
+    if (!auth) return;
     const unsub = onAuthStateChanged(auth, async (user) => {
       const store = useGameStore.getState();
       if (!user) {
